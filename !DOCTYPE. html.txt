@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Veermani - Totally Free AI Image Editor</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 20px; background: #f0f0f0; text-align: center; }
+        h1 { color: #333; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        input, button { margin: 10px; padding: 10px; }
+        #imageInput { display: block; margin: auto; }
+        #output { margin-top: 20px; max-width: 100%; height: auto; border: 1px solid #ccc; }
+        .transition { animation: fadeIn 1s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Veermani - Totally Free AI Image Editor</h1>
+        <p>No signup required. Unlimited edits! Upload an image, enter a prompt, and let AI auto-edit with effects and 4K transitions!</p>
+        
+        <input type="file" id="imageInput" accept="image/*">
+        <br>
+        <input type="text" id="prompt" placeholder="Enter edit prompt (e.g., 'add sunset effect and blur transition')">
+        <br>
+        <button onclick="editImage()">Auto-Edit with AI (Unlimited)</button>
+        
+        <div id="outputContainer" style="display: none;">
+            <h3>Edited Image (4K Quality)</h3>
+            <canvas id="output" class="transition"></canvas>
+            <br>
+            <button onclick="downloadImage()">Download Edited Image</button>
+        </div>
+    </div>
+
+    <script>
+        function editImage() {
+            const fileInput = document.getElementById('imageInput');
+            const prompt = document.getElementById('prompt').value;
+            const canvas = document.getElementById('output');
+            const ctx = canvas.getContext('2d');
+            const outputContainer = document.getElementById('outputContainer');
+
+            if (!fileInput.files[0]) {
+                alert('Please upload an image.');
+                return;
+            }
+
+            const img = new Image();
+            img.onload = function() {
+                // Simulate 4K scaling (upscale to ~3840x2160 or fit screen)
+                const maxWidth = 3840;
+                const maxHeight = 2160;
+                let { width, height } = img;
+                if (width > maxWidth) { height = (height * maxWidth) / width; width = maxWidth; }
+                if (height > maxHeight) { width = (width * maxHeight) / height; height = maxHeight; }
+                
+                canvas.width = width;
+                canvas.height = height;
+                ctx.drawImage(img, 0, 0, width, height);
+
+                // Simulate AI effects based on prompt (basic filters; replace with real AI API for unlimited advanced edits)
+                if (prompt.toLowerCase().includes('sunset')) {
+                    ctx.filter = 'sepia(50%) brightness(1.2) saturate(1.5)';
+                } else if (prompt.toLowerCase().includes('blur')) {
+                    ctx.filter = 'blur(5px)';
+                } else if (prompt.toLowerCase().includes('grayscale')) {
+                    ctx.filter = 'grayscale(100%)';
+                } else {
+                    ctx.filter = 'contrast(1.2) brightness(1.1)'; // Default effect
+                }
+                ctx.drawImage(img, 0, 0, width, height);
+                ctx.filter = 'none'; // Reset
+
+                // Add transition (fade-in via CSS)
+                outputContainer.style.display = 'block';
+                canvas.classList.add('transition');
+            };
+            img.src = URL.createObjectURL(fileInput.files[0]);
+        }
+
+        function downloadImage() {
+            const canvas = document.getElementById('output');
+            const link = document.createElement('a');
+            link.download = 'veermani-edited-image.png';
+            link.href = canvas.toDataURL();
+            link.click();
+        }
+    </script>
+</body>
+</html>
